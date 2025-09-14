@@ -10,9 +10,10 @@ export default function FeaturedArticle({ article }: FeaturedArticleProps) {
     return author.split(' ').map(name => name[0]).join('').toUpperCase();
   };
 
-  const formatTimeAgo = (date: Date) => {
+  const formatTimeAgo = (date: Date | string) => {
     const now = new Date();
-    const diffInHours = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60));
+    const articleDate = typeof date === 'string' ? new Date(date) : date;
+    const diffInHours = Math.floor((now.getTime() - articleDate.getTime()) / (1000 * 60 * 60));
     
     if (diffInHours < 1) return "Daqiiqado kahor";
     if (diffInHours === 1) return "1 saacad kahor";
