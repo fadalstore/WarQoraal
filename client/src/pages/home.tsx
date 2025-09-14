@@ -14,7 +14,26 @@ export default function Home() {
   const [isSubmissionModalOpen, setIsSubmissionModalOpen] = useState(false);
 
   const { data: articles = [], isLoading } = useQuery<Article[]>({
-    queryKey: ['/api/articles', selectedCategory !== 'all' ? selectedCategory : undefined, searchQuery || undefined].filter(Boolean),
+    queryKey: ['/api/articles', selectedCategory, searchQuery],
+    queryFn: async () => {
+      const params = new URLSearchParams();
+      if (selectedCategory !== 'all') {
+        params.append('category', selectedCategory);
+      }
+      if (searchQuery) {
+        params.append('search', searchQuery);
+      }
+      const url = `/api/articles${params.toString() ? '?' + params.toString() : ''}`;
+      console.log('Fetching articles with URL:', url);
+      console.log('Selected category:', selectedCategory);
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error('Failed to fetch articles');
+      }
+      const result = await response.json();
+      console.log('API response:', result);
+      return result;
+    },
     enabled: true,
   });
 
